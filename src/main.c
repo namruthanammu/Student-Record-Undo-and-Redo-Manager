@@ -17,8 +17,17 @@ int main(int argc, char *argv[]) {
         port = (int) parsed;
     }
 
+    /* A hosting service sets PORT and needs the server reachable from outside.
+       On your own laptop PORT is not set, so it stays private (127.0.0.1). */
+    const char *host = "127.0.0.1";
+    const char *env_port = getenv("PORT");
+    if (env_port != NULL && atoi(env_port) > 0) {
+        host = "0.0.0.0";
+        port = atoi(env_port);
+    }
+
     char listen_url[64];
-    snprintf(listen_url, sizeof(listen_url), "http://127.0.0.1:%d", port);
+    snprintf(listen_url, sizeof(listen_url), "http://%s:%d", host, port);
 
     RecordManager rm;
     if (!rm_init(&rm, "data/students.txt")) {

@@ -1,0 +1,14 @@
+FROM gcc:14 AS build
+WORKDIR /src
+COPY . .
+RUN gcc -O2 -Ithird_party/mongoose -c third_party/mongoose/mongoose.c -o /mongoose.o
+RUN gcc -std=c11 -O2 -Iinclude -Ithird_party/mongoose \
+    src/*.c /mongoose.o -static -o /rewind
+
+FROM alpine:3.20
+COPY --from=build /rewind /app/rewind
+COPY web /app/web
+COPY data /app/data
+ENV PORT=80
+# Run from /tmp so that saving student records is allowed
+CMD ["sh", "-c", "mkdir -p /tmp/rewind && cp -r /app/web /app/data /tmp/rewind/ && cd /tmp/rewind && exec /app/rewind"]
