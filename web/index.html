@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REWIND — Student Record Undo &amp; Redo Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">&#8634;</div>
+        <div>
+          <h1>REWIND</h1>
+          <p class="tagline">Every change has a way back.</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="undo-btn" type="button" class="btn btn-action" disabled>
+          &#8630; Undo
+        </button>
+        <button id="redo-btn" type="button" class="btn btn-action" disabled>
+          Redo &#8631;
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="server-warning" class="banner banner-warning hidden" role="alert">
+      Server is not running or cannot be reached. Start the Rewind server at
+      <code>http://127.0.0.1:5050</code> (for example via <code>.\run.ps1</code>) and refresh.
+    </div>
+
+    <div id="status-banner" class="banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- Summary counts -->
+    <section class="stats-grid" aria-label="Record and stack counts">
+      <div class="stat-card">
+        <span class="stat-label">Students</span>
+        <strong id="count-students" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Undo Stack</span>
+        <strong id="count-undo" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Redo Stack</span>
+        <strong id="count-redo" class="stat-value">0</strong>
+      </div>
+    </section>
+
+    <!-- Primary workspace: Add/Edit form + Student list -->
+    <section class="main-grid">
+      <div class="card form-card">
+        <div class="card-header">
+          <h2 id="form-title">Add Student</h2>
+          <span id="form-mode-badge" class="badge badge-add">NEW</span>
+        </div>
+
+        <form id="student-form" novalidate>
+          <div class="field">
+            <label for="usn">USN <span class="hint">(1–15 chars, unique)</span></label>
+            <input id="usn" name="usn" type="text" maxlength="15" required placeholder="e.g. 1MS23CS001" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label for="name">Name <span class="hint">(1–50 chars)</span></label>
+            <input id="name" name="name" type="text" maxlength="50" required placeholder="e.g. Aarav Sharma" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label for="branch">Branch <span class="hint">(1–30 chars)</span></label>
+            <input id="branch" name="branch" type="text" maxlength="30" required placeholder="e.g. CSE" autocomplete="off">
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="semester">Semester <span class="hint">(1–8)</span></label>
+              <input id="semester" name="semester" type="number" min="1" max="8" step="1" required placeholder="4">
+            </div>
+
+            <div class="field">
+              <label for="cgpa">CGPA <span class="hint">(0.00–10.00)</span></label>
+              <input id="cgpa" name="cgpa" type="number" min="0" max="10" step="0.01" required placeholder="8.75">
+            </div>
+          </div>
+
+          <div class="form-buttons">
+            <button id="submit-btn" type="submit" class="btn btn-primary">Add Student</button>
+            <button id="cancel-edit-btn" type="button" class="btn btn-secondary hidden">Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card table-card">
+        <div class="card-header table-header">
+          <h2>Student Records</h2>
+          <div class="search-box">
+            <label for="search-input" class="sr-only">Search by USN or name</label>
+            <input id="search-input" type="search" placeholder="Search by USN or name..." autocomplete="off">
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>USN</th>
+                <th>Name</th>
+                <th>Branch</th>
+                <th>Sem</th>
+                <th>CGPA</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="students-tbody">
+              <tr>
+                <td colspan="7" class="empty-cell">Loading records...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stacks and History -->
+    <section class="dsa-grid" aria-label="Undo stack, redo stack, and operation history">
+      <div class="card">
+        <div class="card-header">
+          <h2>Undo Stack</h2>
+          <span class="sub-label">LIFO (Top First)</span>
+        </div>
+        <ul id="undo-stack-list" class="stack-list">
+          <li class="empty-item">Undo stack is empty.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Redo Stack</h2>
+          <span class="sub-label">LIFO (Top First)</span>
+        </div>
+        <ul id="redo-stack-list" class="stack-list">
+          <li class="empty-item">Redo stack is empty.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Operation History</h2>
+          <span class="sub-label">Newest First (Max 20)</span>
+        </div>
+        <ul id="history-list" class="history-list">
+          <li class="empty-item">No operations recorded yet.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+*.exe
+*.o
+*.obj
+build/
+tests_temp_students.txt
+
+*.exe
+*.o
+
+*.exe
+*.o
